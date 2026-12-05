@@ -28,6 +28,7 @@
 static MemoryRegion ram_640k, ram_lo, ram_hi;
 static MemoryRegion *framebuffer;
 static bool xen_in_migration;
+static bool xen_altp2m;
 
 /* Compatibility with older version */
 
@@ -644,6 +645,16 @@ void xen_hvm_init_pc(PCMachineState *pcms, MemoryRegion **ram_memory)
         goto err;
     }
 
+#ifdef HVM_PARAM_ALTP2M
+    {
+        uint64_t altp2m = 0;
+
+        if (!xc_hvm_param_get(xen_xc, xen_domid, HVM_PARAM_ALTP2M, &altp2m)) {
+            xen_altp2m = altp2m != 0;
+        }
+    }
+#endif
+
     xen_ram_init(pcms, ms->ram_size, ram_memory);
 
     /* Disable ACPI build because Xen handles it */
@@ -667,7 +678,7 @@ void xen_hvm_modified_memory(ram_addr_t start, ram_addr_t length)
     int page_size = qemu_target_page_size();
     int page_mask = -page_size;
 
-    if (unlikely(xen_in_migration)) {
+    if (unlikely(xen_in_migration) || xen_altp2m) {
         int rc;
         ram_addr_t start_pfn, nb_pages;
 
