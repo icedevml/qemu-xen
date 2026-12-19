@@ -9,6 +9,7 @@ system_ss.add(when: ['CONFIG_XEN_BUS'], if_true: files(
 
 xen_common_ss = ss.source_set()
 xen_common_ss.add(files(
+  'xen-dm-write-watch.c',
   'xen-hvm-common.c',
   'xen-mapcache.c',
   'xen-operations.c',

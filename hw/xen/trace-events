@@ -83,3 +83,8 @@ xen_ram_addr_from_mapcache_found(uint64_t addr, void *p) "   0x%"PRIx64" -> %p i
 xen_ram_addr_from_mapcache_not_in_cache(void *p) "Trying to find address %p that is not in the mapcache"
 xen_replace_cache_entry_unlocked(uint64_t old_phys_addr) "Trying to update an entry for 0x%"PRIx64" that is not in the mapcache"
 xen_invalidate_map_cache(uint64_t paddr_index, void *vaddr_req) "Locked DMA mapping while invalidating mapcache 0x%"PRIx64" -> %p is present"
+
+# xen-dm-write-watch.c
+xen_dm_write_watch(uint64_t nr_frames, uint16_t view) "%"PRIu64" frames, view %u"
+xen_dm_write_unwatch(void) ""
+xen_dm_write_revoke(uint64_t gfn, uint16_t view) "gfn 0x%"PRIx64" view %u"

@@ -20,6 +20,7 @@
 #include "hw/i386/pc.h"
 #include "hw/core/irq.h"
 #include "hw/i386/apic-msidef.h"
+#include "hw/xen/xen-dm-write-watch.h"
 #include "hw/xen/xen-x86.h"
 #include "qemu/range.h"
 
@@ -701,7 +702,7 @@ void xen_hvm_modified_memory(ram_addr_t start, ram_addr_t length)
     int page_size = qemu_target_page_size();
     int page_mask = -page_size;
 
-    if (unlikely(xen_in_migration)) {
+    if (unlikely(xen_in_migration || xen_dm_write_watch_active())) {
         int rc;
         ram_addr_t start_pfn, nb_pages;
 
@@ -713,6 +714,13 @@ void xen_hvm_modified_memory(ram_addr_t start, ram_addr_t length)
         start_pfn = start >> target_page_bits;
         nb_pages = ((start + length + page_size - 1) >> target_page_bits)
             - start_pfn;
+
+        /* A tool that watches the frames has to know before the guest does */
+        xen_dm_write_notify(start_pfn, nb_pages);
+        if (!xen_in_migration) {
+            return;
+        }
+
         rc = xen_modified_memory(xen_domid, start_pfn, nb_pages);
         if (rc) {
             fprintf(stderr,

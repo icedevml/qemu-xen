@@ -30,5 +30,6 @@ are useful for making QEMU interoperate with other software.
    vhost-user
    vhost-user-gpu
    vhost-vdpa
+   xen-dm-write-watch
    virtio-balloon-stats
    vnc-ledstate-pseudo-encoding
