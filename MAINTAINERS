@@ -666,6 +666,7 @@ F: hw/block/xen*
 F: hw/block/dataplane/xen*
 F: hw/xen/
 F: docs/interop/xen-dm-write-watch.rst
+F: stubs/xen-dm-write-watch.c
 F: hw/xenpv/
 F: hw/i386/xen/
 F: hw/pci-host/xen_igd_pt.c

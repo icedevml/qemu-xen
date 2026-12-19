@@ -14,7 +14,8 @@
  * substitute up to date and sets the access again. QEMU does not tell the
  * tool or wait for it and the domain is not paused. A second bitmap tells
  * the tool which frames QEMU has revoked the access to, so that it knows
- * such a mem_access event from any other.
+ * such a mem_access event from any other. The watch ends with the monitor
+ * connection that registered it.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
@@ -38,7 +39,14 @@ static struct {
     uint8_t *revoked;       /* follows it: frames we revoked the access to */
     uint64_t nr_frames;
     uint16_t view;          /* the tool's altp2m view */
+    Monitor *mon;           /* registered the watch */
+    unsigned generation;    /* of the watch; also read without the BQL */
 } watch;
+
+typedef struct XenDmWriteClosed {
+    Monitor *mon;
+    unsigned generation;
+} XenDmWriteClosed;
 
 static void xen_dm_write_reset(void)
 {
@@ -49,6 +57,40 @@ static void xen_dm_write_reset(void)
     watch.bitmap = NULL;
     watch.revoked = NULL;
     watch.nr_frames = 0;
+    watch.mon = NULL;
+}
+
+static void xen_dm_write_monitor_closed_bh(void *opaque)
+{
+    g_autofree XenDmWriteClosed *closed = opaque;
+
+    /* Not a watch registered since, by a client that connected after */
+    if (watch.active && watch.mon == closed->mon &&
+        watch.generation == closed->generation) {
+        trace_xen_dm_write_monitor_closed();
+        xen_dm_write_reset();
+    }
+}
+
+/*
+ * Called in the monitor's thread when its connection is closed, and in the
+ * main loop when the monitor is deleted. A tool that is gone, or that can no
+ * longer reach us, no longer handles the frames whose access we would revoke:
+ * end its watch, in the main loop.
+ */
+void xen_dm_write_monitor_closed(Monitor *mon)
+{
+    XenDmWriteClosed *closed;
+
+    if (!qatomic_read(&watch.active)) {
+        return;
+    }
+
+    closed = g_new(XenDmWriteClosed, 1);
+    closed->mon = mon;
+    closed->generation = qatomic_read(&watch.generation);
+    aio_bh_schedule_oneshot(qemu_get_aio_context(),
+                            xen_dm_write_monitor_closed_bh, closed);
 }
 
 bool xen_dm_write_watch_active(void)
@@ -162,6 +204,8 @@ void qmp_xen_dm_write_watch(const char *fdname, uint64_t nr_frames,
     watch.revoked = bitmap + size / 2;
     watch.nr_frames = nr_frames;
     watch.view = altp2m_view;
+    watch.mon = monitor_cur();
+    qatomic_set(&watch.generation, watch.generation + 1);
     qatomic_set(&watch.active, true);
 
     trace_xen_dm_write_watch(nr_frames, altp2m_view);

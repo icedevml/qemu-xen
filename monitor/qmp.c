@@ -26,6 +26,7 @@
 #include "qemu/aio-wait.h"
 #include "qemu/lockable.h"
 #include "chardev/char-io.h"
+#include "hw/xen/xen-dm-write-watch.h"
 #include "monitor-internal.h"
 #include "qapi/error.h"
 #include "qapi/qapi-commands-control.h"
@@ -639,6 +640,7 @@ static void monitor_qmp_event(void *opaque, QEMUChrEvent event)
         json_message_parser_init(&mon->parser, handle_qmp_command,
                                  mon, NULL);
         monitor_fdsets_cleanup();
+        xen_dm_write_monitor_closed(&mon->parent_obj);
         switch (mon->close_action) {
         case MONITOR_QMP_CLOSE_ACTION_NONE:
             break;
@@ -799,6 +801,8 @@ static bool monitor_qmp_prepare_delete(UserCreatable *uc, Error **errp)
     /* Catch requests from a racing monitor_qmp_read(). */
     monitor_qmp_drain_queue(qmp);
     monitor_fdsets_cleanup();
+    /* No CHR_EVENT_CLOSED is delivered once the handlers are gone */
+    xen_dm_write_monitor_closed(mon);
 
     return true;
 }

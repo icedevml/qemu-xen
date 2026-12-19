@@ -58,7 +58,9 @@ Use
    a reason of its own and finds the bit set afterwards: it has undone
    what QEMU did, and no mem_access event will come.
 
-#. ``xen-dm-write-unwatch`` ends the watch.
+#. ``xen-dm-write-unwatch`` ends the watch. So does closing the monitor
+   connection that registered it, and deleting that monitor with
+   ``object-del``: a tool that is gone cannot handle the frames.
 
 Notes for the tool
 ==================
