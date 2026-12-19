@@ -605,3 +605,46 @@
 { 'event': 'VFU_CLIENT_HANGUP',
   'data': { 'vfu-id': 'str', 'vfu-qom-path': 'str',
             'dev-id': 'str', 'dev-qom-path': 'str' } }
+
+##
+# @xen-dm-write-watch:
+#     Watch the writes of the device model to guest frames.  After a
+#     write to a watched frame all access to the frame is revoked in
+#     the caller's altp2m view; the caller sets the access again
+#     when a vCPU gets to the frame and its view of the frame is up to
+#     date.  A watch that exists is replaced.
+#     See docs/interop/xen-dm-write-watch.rst.
+#
+# @fdname: name of a file descriptor passed with `getfd`: two bitmaps
+#     with one bit per guest frame each (bit gfn % 8 of byte gfn / 8),
+#     the second right after the first.  In the first the caller sets
+#     the bits of the frames to watch, at any time.  In the second
+#     QEMU sets the bit of a frame before it revokes the access to it,
+#     and the caller clears it before it sets the access again.
+#
+# @nr-frames: number of bits in each bitmap
+#
+# @altp2m-view: the altp2m view that the guest runs in
+#
+# Since: 12.0
+#
+# .. qmp-example::
+#
+#     -> { "execute": "getfd", "arguments": { "fdname": "watch" } }
+#     <- { "return": {} }
+#     -> { "execute": "xen-dm-write-watch",
+#          "arguments": { "fdname": "watch", "nr-frames": 1048576,
+#                         "altp2m-view": 1 } }
+#     <- { "return": {} }
+##
+{ 'command': 'xen-dm-write-watch',
+  'data': { 'fdname': 'str', 'nr-frames': 'uint64',
+            'altp2m-view': 'uint16' } }
+
+##
+# @xen-dm-write-unwatch:
+#     Stop watching the writes of the device model.
+#
+# Since: 12.0
+##
+{ 'command': 'xen-dm-write-unwatch' }

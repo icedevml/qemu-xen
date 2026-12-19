@@ -8,6 +8,7 @@ system_ss.add(when: ['CONFIG_XEN_BUS'], if_true: files(
 ))
 
 system_ss.add(when: ['CONFIG_XEN', xen], if_true: files(
+  'xen-dm-write-watch.c',
   'xen-operations.c',
 ))
 
