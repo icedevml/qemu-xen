@@ -612,7 +612,8 @@
 #     write to a watched frame all access to the frame is revoked in
 #     the caller's altp2m view; the caller sets the access again
 #     when a vCPU gets to the frame and its view of the frame is up to
-#     date.  A watch that exists is replaced.
+#     date.  A watch that exists is replaced.  The watch ends
+#     when the monitor connection it was registered on is closed.
 #     See docs/interop/xen-dm-write-watch.rst.
 #
 # @fdname: name of a file descriptor passed with `getfd`: two bitmaps

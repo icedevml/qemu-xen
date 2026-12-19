@@ -84,4 +84,5 @@ xen_invalidate_map_cache(uint64_t paddr_index, void *vaddr_req) "Locked DMA mapp
 # xen-dm-write-watch.c
 xen_dm_write_watch(uint64_t nr_frames, uint16_t view) "%"PRIu64" frames, view %u"
 xen_dm_write_unwatch(void) ""
+xen_dm_write_monitor_closed(void) ""
 xen_dm_write_revoke(uint64_t gfn, uint16_t view) "gfn 0x%"PRIx64" view %u"

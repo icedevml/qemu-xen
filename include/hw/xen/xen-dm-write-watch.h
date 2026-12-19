@@ -17,6 +17,9 @@
  */
 void xen_dm_write_notify(uint64_t first_gfn, uint64_t nr_frames);
 
+/* The connection of a QMP monitor was closed: ends the watch it registered */
+void xen_dm_write_monitor_closed(Monitor *mon);
+
 /* Whether a tool watches frames, for callers that have work to do first */
 bool xen_dm_write_watch_active(void);
 

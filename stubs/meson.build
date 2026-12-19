@@ -42,6 +42,7 @@ if have_block or have_ga
 
   # stubs for monitor
   stub_ss.add(files('monitor-internal.c'))
+  stub_ss.add(files('xen-dm-write-watch.c'))
   stub_ss.add(files('qmp-command-available.c'))
   stub_ss.add(files('qmp-quit.c'))
 endif

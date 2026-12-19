@@ -25,6 +25,7 @@
 #include "qemu/osdep.h"
 
 #include "chardev/char-io.h"
+#include "hw/xen/xen-dm-write-watch.h"
 #include "monitor-internal.h"
 #include "qapi/error.h"
 #include "qapi/qapi-commands-control.h"
@@ -479,6 +480,7 @@ static void monitor_qmp_event(void *opaque, QEMUChrEvent event)
         json_message_parser_init(&mon->parser, handle_qmp_command,
                                  mon, NULL);
         monitor_fdsets_cleanup();
+        xen_dm_write_monitor_closed(&mon->common);
         break;
     case CHR_EVENT_BREAK:
     case CHR_EVENT_MUX_IN:
